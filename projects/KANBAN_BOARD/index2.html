@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Kanban Board</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --board-bg: #ecf0f1;
+            --task-bg: #ffffff;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f6fa;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .boards-container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .board {
+            flex: 0 0 320px;
+            background: var(--board-bg);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .task {
+            background: var(--task-bg);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+
+        .task:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .task-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 5px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background: var(--secondary-color);
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .dark-theme {
+            background: #2c3e50;
+            --board-bg: #34495e;
+            --task-bg: #3d566e;
+            --text-color: #ecf0f1;
+        }
+
+        .dark-theme button {
+            background: #2980b9;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .task-meta {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Project Kanban</h1>
+            <div>
+                <button onclick="addNewBoard()">New Board</button>
+                <button onclick="toggleTheme()">Toggle Theme</button>
+            </div>
+        </div>
+        <div class="boards-container" id="boardsContainer"></div>
+    </div>
+
+    <script>
+        class ProfessionalKanban {
+            constructor() {
+                this.boards = JSON.parse(localStorage.getItem('kanbanData')) || [];
+                this.isDarkTheme = false;
+                this.initialize();
+            }
+
+            initialize() {
+                this.renderBoards();
+                document.body.style.color = 'var(--text-color)';
+            }
+
+            addBoard() {
+                const title = prompt('Enter board title:') || `Board ${this.boards.length + 1}`;
+                const board = {
+                    id: Date.now(),
+                    title,
+                    tasks: [],
+                    createdAt: new Date().toISOString()
+                };
+                this.boards.push(board);
+                this.saveData();
+                this.renderBoards();
+            }
+
+            addTask(boardId) {
+                const board = this.findBoard(boardId);
+                const content = prompt('Enter task description:');
+                if (!content) return;
+
+                const task = {
+                    id: Date.now(),
+                    content,
+                    createdAt: new Date().toISOString(),
+                    status: 'todo'
+                };
+                board.tasks.push(task);
+                this.saveData();
+                this.renderBoards();
+            }
+
+            editTask(boardId, taskId) {
+                const board = this.findBoard(boardId);
+                const task = board.tasks.find(t => t.id === taskId);
+                const newContent = prompt('Edit task description:', task.content);
+                if (newContent) {
+                    task.content = newContent;
+                    task.updatedAt = new Date().toISOString();
+                    this.saveData();
+                    this.renderBoards();
+                }
+            }
+
+            deleteTask(boardId, taskId) {
+                if (confirm('Are you sure you want to delete this task?')) {
+                    const board = this.findBoard(boardId);
+                    board.tasks = board.tasks.filter(t => t.id !== taskId);
+                    this.saveData();
+                    this.renderBoards();
+                }
+            }
+
+            findBoard(boardId) {
+                return this.boards.find(b => b.id === boardId);
+            }
+
+            saveData() {
+                localStorage.setItem('kanbanData', JSON.stringify(this.boards));
+            }
+
+            toggleTheme() {
+                this.isDarkTheme = !this.isDarkTheme;
+                document.body.classList.toggle('dark-theme');
+            }
+
+            formatDate(isoString) {
+                return new Date(isoString).toLocaleString('en-US', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short'
+                });
+            }
+
+            renderBoards() {
+                const container = document.getElementById('boardsContainer');
+                container.innerHTML = '';
+
+                this.boards.forEach(board => {
+                    const boardElement = document.createElement('div');
+                    boardElement.className = 'board';
+                    boardElement.innerHTML = `
+                        <div class="board-header">
+                            <h2>${board.title} <span>(${board.tasks.length})</span></h2>
+                            <button onclick="kanban.addTask(${board.id})">+ Task</button>
+                        </div>
+                        <div class="tasks">
+                            ${board.tasks.map(task => `
+                                <div class="task">
+                                    <p>${task.content}</p>
+                                    <div class="task-meta">
+                                        Created: ${this.formatDate(task.createdAt)}
+                                        ${task.updatedAt ? `<br>Updated: ${this.formatDate(task.updatedAt)}` : ''}
+                                    </div>
+                                    <div class="task-actions">
+                                        <button onclick="kanban.editTask(${board.id}, ${task.id})">Edit</button>
+                                        <button onclick="kanban.deleteTask(${board.id}, ${task.id})">Delete</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    container.appendChild(boardElement);
+                });
+            }
+        }
+
+        const kanban = new ProfessionalKanban();
+
+        function addNewBoard() {
+            kanban.addBoard();
+        }
+
+        function toggleTheme() {
+            kanban.toggleTheme();
+        }
+    </script>
+</body>
+</html>

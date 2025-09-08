@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban-Board</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1 class="project-title">Kanban Board</h1>
+        <div class="header-btn-container">
+            <button id="new-board">New Board</button>
+            <button id="toggle-theme">Toggle Theme</button>
+        </div>
+
+    </header>
+    <div class="container">
+        <div id="to-do-board" class="board">
+            <h4 class="heading">Todo</h4>
+            <div id="todo-task" class="tasks">
+                <p class="item" draggable="true">Learn Css <button class="delete-task-btn"><i class="fa-solid fa-trash"></i></button></p>
+
+                <p class="item" draggable="true">Learn Js <button class="delete-task-btn"><i class="fa-solid fa-trash"></i></button></p>
+
+                <p class="item" draggable="true">Learn Html <button class="delete-task-btn"><i class="fa-solid fa-trash"></i></button></p>
+            </div>
+        <button id="add-task-btn" class="btn">Add Task +</button>
+        </div>
+
+        <div id="in-progress-board" class="board">
+            <h4 class="heading">In Progress</h4>
+        </div>
+
+        <div id="complete-board" class="board">
+            <h4 class="heading">Complete</h4>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
